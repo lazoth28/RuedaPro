@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuedaPro — Neumáticos & Rines</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f2ee;
+      --red: #c8310a;
+      --red-dim: #7a1e06;
+      --gray: #1a1a1a;
+      --gray-mid: #2e2e2e;
+      --muted: #666;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,49,10,0.2);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 3rem;
+      padding-top: 80px;
+      gap: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 70% 50%, rgba(200,49,10,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 10% 80%, rgba(200,49,10,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-text { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 7vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: 1px;
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.35s forwards;
+    }
+    .hero-title span { color: var(--red); }
+    .hero-desc {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #aaa;
+      max-width: 440px;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s forwards;
+    }
+    .hero-ctas {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.65s forwards;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: var(--white);
+      padding: 0.85rem 2rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: #e03d12; transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      padding: 0.85rem 2rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid rgba(245,242,238,0.25);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.15s;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--white); transform: translateY(-2px); }
+
+    /* Hero visual — big tire graphic */
+    .hero-visual {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      opacity: 0;
+      animation: fadeIn 1s 0.5s forwards;
+    }
+    .tire-ring {
+      width: clamp(260px, 35vw, 420px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: clamp(28px, 4vw, 52px) solid #1c1c1c;
+      position: relative;
+      box-shadow:
+        0 0 0 6px #2a2a2a,
+        0 0 80px rgba(200,49,10,0.2),
+        inset 0 0 30px rgba(0,0,0,0.8);
+      animation: spin 18s linear infinite;
+    }
+    .tire-ring::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(200,49,10,0.3);
+    }
+    .tire-ring::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2a2a2a, #111);
+      border: 3px solid #333;
+      box-shadow: 0 0 20px rgba(200,49,10,0.15);
+    }
+    /* Spokes */
+    .spoke {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 46%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #333, transparent);
+      transform-origin: left center;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--gray);
+      border-top: 1px solid var(--gray-mid);
+      border-bottom: 1px solid var(--gray-mid);
+      display: flex;
+      justify-content: space-around;
+      padding: 2rem 3rem;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      color: var(--red);
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 3rem; }
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: #888;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 500px;
+      margin-bottom: 3.5rem;
+    }
+
+    /* ── SERVICIOS ── */
+    #servicios { background: var(--black); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px;
+      background: var(--gray-mid);
+      border: 1px solid var(--gray-mid);
+    }
+    .service-card {
+      background: var(--gray);
+      padding: 2.5rem 2rem;
+      transition: background 0.25s;
+      cursor: default;
+    }
+    .service-card:hover { background: #222; }
+    .service-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+    .service-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.7rem;
+    }
+    .service-desc { font-size: 0.88rem; color: #888; line-height: 1.65; }
+
+    /* ── PRODUCTOS ── */
+    #productos { background: var(--gray); }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .product-card {
+      background: var(--black);
+      padding: 1.8rem 1.5rem;
+      border: 1px solid var(--gray-mid);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .product-card:hover { border-color: var(--red); transform: translateY(-4px); }
+    .product-badge {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+    .product-name {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      margin-bottom: 0.4rem;
+    }
+    .product-size { font-size: 0.82rem; color: #777; margin-bottom: 1rem; }
+    .product-price {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--white);
+    }
+    .product-price span { font-size: 0.8rem; color: #666; font-weight: 300; }
+    .add-btn {
+      display: block;
+      width: 100%;
+      margin-top: 1.2rem;
+      padding: 0.65rem;
+      background: transparent;
+      border: 1px solid var(--gray-mid);
+      color: #aaa;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .add-btn:hover { background: var(--red); border-color: var(--red); color: var(--white); }
+
+    /* ── TURNOS ── */
+    #turnos { background: var(--black); }
+    .turnos-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .turno-options { display: flex; flex-direction: column; gap: 1rem; }
+    .turno-option {
+      padding: 1.5rem;
+      border: 1px solid var(--gray-mid);
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .turno-option:hover { border-color: var(--red); background: rgba(200,49,10,0.04); }
+    .turno-option.active { border-color: var(--red); background: rgba(200,49,10,0.07); }
+    .turno-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .turno-title { font-weight: 500; margin-bottom: 0.3rem; font-size: 0.95rem; }
+    .turno-desc { font-size: 0.82rem; color: #777; line-height: 1.5; }
+
+    .form-turno { display: flex; flex-direction: column; gap: 1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: #666; }
+    .form-group input,
+    .form-group select {
+      background: var(--gray);
+      border: 1px solid var(--gray-mid);
+      color: var(--white);
+      padding: 0.75rem 1rem;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--red); }
+    .form-group select option { background: var(--gray); }
+
+    /* ── SUCURSALES ── */
+    #sucursales { background: var(--gray); }
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .branch-card {
+      border: 1px solid var(--gray-mid);
+      background: var(--black);
+      padding: 2rem;
+    }
+    .branch-num {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      color: rgba(200,49,10,0.15);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .branch-name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      margin-bottom: 1.2rem;
+      letter-spacing: 1px;
+    }
+    .branch-info { display: flex; flex-direction: column; gap: 0.6rem; }
+    .branch-row { display: flex; gap: 0.7rem; font-size: 0.85rem; color: #888; align-items: flex-start; }
+    .branch-row strong { color: #bbb; min-width: 24px; }
+
+    /* ── PERSONAL ── */
+    #personal { background: var(--black); }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+    }
+    .team-card {
+      text-align: center;
+      padding: 2rem 1rem;
+      border: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .team-card:hover { border-color: var(--gray-mid); }
+    .team-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--gray);
+      border: 2px solid var(--gray-mid);
+      margin: 0 auto 1rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+    }
+    .team-name { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.3rem; }
+    .team-role { font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--red); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #050505;
+      border-top: 1px solid var(--gray-mid);
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+    }
+    .footer-brand span { color: var(--red); }
+    .footer-copy { font-size: 0.8rem; color: #555; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; text-align: center; }
+      .hero-desc { margin-inline: auto; }
+      .hero-ctas { justify-content: center; }
+      .hero-visual { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .turnos-layout { grid-template-columns: 1fr; gap: 2rem; }
+      .form-row { grid-template-columns: 1fr; }
+      footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Rueda<span>Pro</span></div>
+    <ul class="nav-links">
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#turnos">Turnos</a></li>
+      <li><a href="#sucursales">Sucursales</a></li>
+      <li><a href="#personal">Equipo</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Especialistas en rodado</p>
+      <h1 class="hero-title">NEUMÁTICOS<br>& <span>RINES</span><br>DE CALIDAD</h1>
+      <p class="hero-desc">Personal capacitado, stock variado y atención personalizada. Encontrá el neumático o rin ideal para tu vehículo y retiralo en sucursal o recibilo en casa.</p>
+      <div class="hero-ctas">
+        <a href="#productos" class="btn-primary">Ver catálogo</a>
+        <a href="#turnos" class="btn-ghost">Sacar turno</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="tire-ring">
+        <div class="spoke" style="transform: rotate(0deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(45deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(90deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(135deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(180deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(225deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(270deg) translateX(-50%)"></div>
+        <div class="spoke" style="transform: rotate(315deg) translateX(-50%)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar reveal">
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Modelos en stock</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Sucursales</div></div>
+    <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Años de experiencia</div></div>
+    <div class="stat"><div class="stat-num">24hs</div><div class="stat-label">Envío a domicilio</div></div>
+  </div>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="reveal">
+      <p class="section-label">Lo que ofrecemos</p>
+      <h2 class="section-title">SERVICIOS</h2>
+      <p class="section-sub">Todo lo que necesitás para tu vehículo, con personal especializado y atención de calidad.</p>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <span class="service-icon">🛞</span>
+        <div class="service-name">NEUMÁTICOS</div>
+        <p class="service-desc">Amplio catálogo de neumáticos para autos, camionetas y utilitarios. Todas las medidas y marcas líderes.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">⚙️</span>
+        <div class="service-name">RINES</div>
+        <p class="service-desc">Rines originales y deportivos. Encontrá el diseño que mejor se adapta a tu vehículo y estilo.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">🛒</span>
+        <div class="service-name">TIENDA ONLINE</div>
+        <p class="service-desc">Comprá desde casa y elegí entre retiro en sucursal o envío a domicilio en 24 horas.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">🔧</span>
+        <div class="service-name">PERSONAL TÉCNICO</div>
+        <p class="service-desc">Equipo capacitado para asesorarte en la elección y montaje correcto de tu neumático o rin.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section id="productos">
+    <div class="reveal">
+      <p class="section-label">Catálogo</p>
+      <h2 class="section-title">PRODUCTOS</h2>
+      <p class="section-sub">Selección del stock disponible. Filtrá por medida, marca o tipo de vehículo.</p>
+    </div>
+    <div class="products-grid reveal">
+      <div class="product-card">
+        <div class="product-badge">● Neumático</div>
+        <div class="product-name">MICHELIN PILOT</div>
+        <div class="product-size">205/55 R16 — Turismo</div>
+        <div class="product-price">$85.000 <span>c/u</span></div>
+        <button class="add-btn">+ Agregar</button>
+      </div>
+      <div class="product-card">
+        <div class="product-badge">● Neumático</div>
+        <div class="product-name">BRIDGESTONE AT</div>
+        <div class="product-size">265/70 R17 — 4×4</div>
+        <div class="product-price">$110.000 <span>c/u</span></div>
+        <button class="add-btn">+ Agregar</button>
+      </div>
+      <div class="product-card">
+        <div class="product-badge">◆ Rin</div>
+        <div class="product-name">SPORT R17</div>
+        <div class="product-size">17" × 7.5J — 5×114.3</div>
+        <div class="product-price">$95.000 <span>c/u</span></div>
+        <button class="add-btn">+ Agregar</button>
+      </div>
+      <div class="product-card">
+        <div class="product-badge">● Neumático</div>
+        <div class="product-name">PIRELLI P7</div>
+        <div class="product-size">225/45 R18 — Turismo</div>
+        <div class="product-price">$98.000 <span>c/u</span></div>
+        <button class="add-btn">+ Agregar</button>
+      </div>
+      <div class="product-card">
+        <div class="product-badge">◆ Rin</div>
+        <div class="product-name">CLASSIC R15</div>
+        <div class="product-size">15" × 6.5J — 4×100</div>
+        <div class="product-price">$62.000 <span>c/u</span></div>
+        <button class="add-btn">+ Agregar</button>
+      </div>
+      <div class="product-card">
+        <div class="product-badge">● Neumático</div>
+        <div class="product-name">GOODYEAR EAGLE</div>
+        <div class="product-size">195/65 R15 — Turismo</div>
+        <div class="product-price">$72.000 <span>c/u</span></div>
+        <button class="add-btn">+ Agregar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TURNOS -->
+  <section id="turnos">
+    <div class="reveal">
+      <p class="section-label">Atención</p>
+      <h2 class="section-title">TURNOS</h2>
+      <p class="section-sub">Elegí cómo preferís ser atendido.</p>
+    </div>
+    <div class="turnos-layout">
+      <div class="turno-options reveal">
+        <div class="turno-option active">
+          <span class="turno-icon">⚡</span>
+          <div>
+            <div class="turno-title">Atención inmediata</div>
+            <div class="turno-desc">Consultá disponibilidad en el momento y presentate en la sucursal más cercana sin espera.</div>
+          </div>
+        </div>
+        <div class="turno-option">
+          <span class="turno-icon">📅</span>
+          <div>
+            <div class="turno-title">Reservar turno</div>
+            <div class="turno-desc">Elegí fecha y hora a tu conveniencia. Te confirmamos la disponibilidad al instante.</div>
+          </div>
+        </div>
+      </div>
+      <form class="form-turno reveal" onsubmit="return false;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" placeholder="Tu nombre" />
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="tel" placeholder="+54 9 ..." />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" />
+          </div>
+          <div class="form-group">
+            <label>Hora</label>
+            <input type="time" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sucursal</label>
+          <select>
+            <option>Sucursal Centro</option>
+            <option>Sucursal Norte</option>
+            <option>Sucursal Sur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Servicio</label>
+          <select>
+            <option>Compra y montaje de neumáticos</option>
+            <option>Cambio de rines</option>
+            <option>Asesoramiento técnico</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:0.5rem;">Confirmar turno</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- SUCURSALES -->
+  <section id="sucursales">
+    <div class="reveal">
+      <p class="section-label">Dónde estamos</p>
+      <h2 class="section-title">SUCURSALES</h2>
+      <p class="section-sub">Tres puntos de atención para servirte mejor.</p>
+    </div>
+    <div class="branches-grid reveal">
+      <div class="branch-card">
+        <div class="branch-num">01</div>
+        <div class="branch-name">CENTRO</div>
+        <div class="branch-info">
+          <div class="branch-row"><strong>📍</strong> Av. San Martín 1234, Ciudad</div>
+          <div class="branch-row"><strong>🕐</strong> Lun–Vie 8:00 – 18:00 · Sáb 9:00 – 13:00</div>
+          <div class="branch-row"><strong>📞</strong> (011) 4567-8900</div>
+        </div>
+      </div>
+      <div class="branch-card">
+        <div class="branch-num">02</div>
+        <div class="branch-name">NORTE</div>
+        <div class="branch-info">
+          <div class="branch-row"><strong>📍</strong> Ruta 8 Km 45, Zona Norte</div>
+          <div class="branch-row"><strong>🕐</strong> Lun–Vie 8:00 – 18:00 · Sáb 9:00 – 13:00</div>
+          <div class="branch-row"><strong>📞</strong> (011) 4567-8901</div>
+        </div>
+      </div>
+      <div class="branch-card">
+        <div class="branch-num">03</div>
+        <div class="branch-name">SUR</div>
+        <div class="branch-info">
+          <div class="branch-row"><strong>📍</strong> Camino Gral. Belgrano 567, Sur</div>
+          <div class="branch-row"><strong>🕐</strong> Lun–Vie 8:00 – 18:00 · Sáb 9:00 – 13:00</div>
+          <div class="branch-row"><strong>📞</strong> (011) 4567-8902</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONAL -->
+  <section id="personal">
+    <div class="reveal">
+      <p class="section-label">Nuestro equipo</p>
+      <h2 class="section-title">PERSONAL</h2>
+      <p class="section-sub">Profesionales capacitados listos para asesorarte.</p>
+    </div>
+    <div class="team-grid reveal">
+      <div class="team-card">
+        <div class="team-avatar">👨‍🔧</div>
+        <div class="team-name">Carlos Méndez</div>
+        <div class="team-role">Jefe Técnico</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👩‍💼</div>
+        <div class="team-name">Laura Gómez</div>
+        <div class="team-role">Ventas</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👨‍🔧</div>
+        <div class="team-name">Diego Ruiz</div>
+        <div class="team-role">Montaje</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👩‍🔧</div>
+        <div class="team-name">Valentina Paz</div>
+        <div class="team-role">Asesora Técnica</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👨‍💼</div>
+        <div class="team-name">Martín Soto</div>
+        <div class="team-role">Gerente</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">Rueda<span>Pro</span></div>
+    <div class="footer-copy">© 2026 RuedaPro — Todos los derechos reservados</div>
+  </footer>
+
+  <script>
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Turno option toggle
+    document.querySelectorAll('.turno-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.turno-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
